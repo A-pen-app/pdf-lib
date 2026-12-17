@@ -3,6 +3,7 @@ package pdf
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"net/http"
 	"net/http/httptest"
 	"os"
@@ -53,8 +54,8 @@ func TestGenerateStopsWhenContextIsCancelled(t *testing.T) {
 	defer cancel()
 	start := time.Now()
 	_, err := NewClient(srv.URL).GenerateShareImage(ctx, TemplateSharePostApen, SharePostData{})
-	if err == nil {
-		t.Fatal("GenerateShareImage err = nil, want cancellation error")
+	if !errors.Is(err, context.DeadlineExceeded) {
+		t.Fatalf("GenerateShareImage err = %v, want it to wrap context.DeadlineExceeded", err)
 	}
 	if elapsed := time.Since(start); elapsed > 2*time.Second {
 		t.Fatalf("GenerateShareImage returned after %v, want shortly after the 100ms deadline", elapsed)

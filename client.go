@@ -116,7 +116,7 @@ func (c *client) generate(ctx context.Context, request GenerateRequest) (*Genera
 	resp, err := c.httpClient.Do(req)
 	if err != nil {
 		logging.Errorw(ctx, "call pdf service failed", "err", err)
-		return nil, fmt.Errorf("PDF service unavailable: %v", err)
+		return nil, fmt.Errorf("PDF service unavailable: %w", err)
 	}
 	defer resp.Body.Close()
 
@@ -129,7 +129,7 @@ func (c *client) generate(ctx context.Context, request GenerateRequest) (*Genera
 	result, err := io.ReadAll(resp.Body)
 	if err != nil {
 		logging.Errorw(ctx, "read pdf response failed", "err", err)
-		return nil, fmt.Errorf("PDF generation failed: failed to read response")
+		return nil, fmt.Errorf("PDF generation failed: failed to read response: %w", err)
 	}
 
 	extension, mimeType := request.GetExtensionAndMimeType()
