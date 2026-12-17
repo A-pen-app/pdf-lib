@@ -107,11 +107,13 @@ func (c *client) generate(ctx context.Context, request GenerateRequest) (*Genera
 
 	logging.Infow(ctx, "sending data to PDF service", "jsonData", string(jsonData))
 
-	resp, err := http.Post(
-		c.baseURL+"/api/v1/generate",
-		"application/json",
-		bytes.NewBuffer(jsonData),
-	)
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.baseURL+"/api/v1/generate", bytes.NewReader(jsonData))
+	if err != nil {
+		return nil, fmt.Errorf("invalid request: %w", err)
+	}
+	req.Header.Set("Content-Type", "application/json")
+
+	resp, err := c.httpClient.Do(req)
 	if err != nil {
 		logging.Errorw(ctx, "call pdf service failed", "err", err)
 		return nil, fmt.Errorf("PDF service unavailable: %v", err)
